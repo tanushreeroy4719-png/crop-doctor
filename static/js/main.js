@@ -41,7 +41,14 @@ fileInput.addEventListener('change', () => {
 });
 dropzone.addEventListener('drop', (e) => {
   const file = e.dataTransfer.files[0];
-  if (file) showPreview(file);
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    errorText.textContent = 'Please drop an image file (JPG, PNG, or WEBP).';
+    errorPanel.hidden = false;
+    return;
+  }
+  errorPanel.hidden = true;
+  showPreview(file);
 });
 
 uploadForm.addEventListener('submit', async (e) => {
@@ -114,4 +121,5 @@ btnReset.addEventListener('click', () => {
   dropzoneContent.hidden = false;
   btnAnalyze.disabled = true;
   resultPanel.hidden = true;
+  errorPanel.hidden = true;
 });

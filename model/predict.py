@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torchvision import transforms
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -63,7 +63,10 @@ def predict_proba(image_path: str, weights_path: str = None, device: str = "cpu"
     weights_path = Path(weights_path) if weights_path else _DEFAULT_WEIGHTS
     model, class_names = _load_model(weights_path, device)
 
-    img = Image.open(image_path).convert("RGB")
+    img = Image.open(image_path)
+    # Phone photos are often stored rotated with an EXIF orientation tag;
+    # apply it so the model sees the leaf the way the farmer did.
+    img = ImageOps.exif_transpose(img).convert("RGB")
     x = _transform(img).unsqueeze(0).to(device)
 
     with torch.no_grad():
